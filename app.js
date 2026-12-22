@@ -287,7 +287,7 @@ function knobs() { // Regler zeigen die Werte der gewählten Ebene und Spielweis
 }
 function ui() {
   const L = cur(), press = (b, q) => { b.classList.toggle('sel', q); b.setAttribute('aria-pressed', q); }; document.querySelectorAll('[data-m]').forEach(b => press(b, b.dataset.m === L.mode)); document.querySelectorAll('[data-w]').forEach(b => press(b, +b.dataset.w === L.way)); document.querySelectorAll('.one').forEach(b => b.hidden = !one()); document.querySelectorAll('.cloud').forEach(b => b.hidden = one()); $('spl').hidden = !one() || !L.way; document.querySelectorAll('[data-h]').forEach(b => press(b, !!+b.dataset.h === L.hold));
-  $('part').hidden = !L.raw; $('old').hidden = L.gens.length < 2; $('snd').value = L.val; knobs(); chips(); fit();
+  $('part').hidden = !L.raw; $('old').hidden = L.gens.length < 2; if (EX[L.val] && ![...$('snd').options].some(o => o.value === L.val)) $('snd').add(new Option(EX[L.val], L.val), 0); $('snd').value = L.val; knobs(); chips(); fit();
 }
 function chips() {
   const box = $('lay'), k = S.L.map(l => [l.id, l.name, l.mute, l === cur(), l.gens.length].join()).join('|'); if (box.dataset.k === k) return; box.dataset.k = k;
@@ -295,7 +295,7 @@ function chips() {
   if (S.L.length < 4) { const b = document.createElement('button'); b.className = 'add'; b.textContent = '+ Ebene'; b.onclick = addL; box.append(b); }
 }
 function pickL(i) { if (i < 0 || i === S.ci) return; if (og) { og.L.rd.hand = false; sync(og.L); og = null; } S.ci = i; ui(); }
-async function addL() { S.demo = false; const used = S.L.map(l => l.val), v = Object.keys(EX).find(k => !used.includes(k)) || cur().val, L = mk(v), m = cur(); L.mode = m.mode === 'one' ? 'cloud' : 'one'; S.L.push(L); S.ci = S.L.length - 1; ui(); await use(L, v); tell('Neue Ebene. Die anderen spielen weiter, oben wählst du ihren Klang.', 7000); }
+async function addL() { S.demo = false; const used = S.L.map(l => l.val), v = ['saxophon', 'cello'].find(k => !used.includes(k)) || cur().val, L = mk(v), m = cur(); L.mode = m.mode === 'one' ? 'cloud' : 'one'; S.L.push(L); S.ci = S.L.length - 1; ui(); await use(L, v); tell('Neue Ebene. Die anderen spielen weiter, oben wählst du ihren Klang.', 7000); }
 const greet = () => one() ? tell(S.oneStep === 2 ? '' : 'Klick auf den Ring. Dort wiederholt sich ein einzelnes Korn.') : tell(STEPS[S.stage], S.stage ? 8000 : 0);
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { if (S.mode === b.dataset.m) return; S.mode = b.dataset.m; ui(); greet(); });
 document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { S.way = +b.dataset.w; ui(); if (!S.rd.on) toggle(); else sync(); });
@@ -305,7 +305,7 @@ try { localStorage.removeItem('echolith4'); } catch { } $('wn').textContent = wo
 for (const i of ['play', 'lay']) $(i).addEventListener('click', () => { if (S.wait) wake(); });
 const ro = new ResizeObserver(fit); ro.observe(document.body); ro.observe($('bot')); ro.observe($('top')); ro.observe($('lay')); fit(); requestAnimationFrame(loop);
 async function begin() { // Startszene laden, sonst wie früher mit dem Saxophon beginnen
-  if (location.hash !== '#leer') try { const g = async f => { const r = await fetch('start/' + f); if (!r.ok) throw Error(f); return [f, await r.arrayBuffer()]; }; await openProject(new Map(await Promise.all(['projekt.json', 'akkorde.mp3', 'stimme.mp3'].map(g))), true); S.demo = true; S.first = nid; tell(''); return; } catch (e) { console.warn(e); S.wait = false; }
+  if (location.hash !== '#leer') try { const g = async f => { const r = await fetch('start/' + f); if (!r.ok) throw Error(f); return [f, await r.arrayBuffer()]; }; await openProject(new Map(await Promise.all(['projekt.json', 'akkorde.mp3', 'floete.mp3'].map(g))), true); S.demo = true; S.first = nid; tell(''); return; } catch (e) { console.warn(e); S.wait = false; }
   await use(cur(), 'saxophon');
 }
 window.ECHO = { V, paint, startRec, stopRec,  projectFiles, zip, openFiles, core: () => cur(),  geo: () => ({ cx, cy, R: RR }), S, worlds, NAT, ready: begin(), pack, lastSec, kind: () => link?.kind, set: i => { worlds.push(breed(i, (i + 3) % 8)); wi = worlds.length - 1; toWorld(); } };

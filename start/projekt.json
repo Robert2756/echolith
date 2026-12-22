@@ -62,7 +62,7 @@
      "gap": 0,
      "spread": 0,
      "ton": 0,
-     "vol": 0.5
+     "vol": 0.64
     }
    },
    "grain": {
@@ -118,8 +118,8 @@
   },
   {
    "sound": {
-    "file": "stimme.mp3",
-    "name": "Stimme"
+    "file": "floete.mp3",
+    "name": "Flöte"
    },
    "region": [
     0,
@@ -128,16 +128,16 @@
    "rings": [],
    "ring": 0,
    "mode": "one",
-   "way": 0,
+   "way": 1,
    "hold": false,
    "mute": false,
    "settings": {
     "one": {
-     "size": 0.51,
+     "size": 0.585,
      "gap": 0,
      "speed": 0.6,
      "ton": 0,
-     "vol": 0.4
+     "vol": 0.32
     },
     "cloud": {
      "size": 0.58,
@@ -149,7 +149,7 @@
    },
    "grain": {
     "on": true,
-    "pos": 0.055
+    "pos": 0
    },
    "clouds": []
   }

@@ -16,5 +16,5 @@ Alle Dateien dieses Ordners zusammen hochladen. HTTPS ist Pflicht, sonst funktio
 - `start/` die Szene, die beim Öffnen auf dem Kreis liegt (`#leer` an der Adresse beginnt ohne sie)
 
 ## Lizenzen fremder Teile
-- `saxophon.mp3`, `cello.mp3`, `start/akkorde.mp3`: bearbeitet aus tonejs-instruments, CC BY 3.0
+- `saxophon.mp3`, `cello.mp3`, `start/*.mp3`: bearbeitet aus tonejs-instruments, CC BY 3.0
 - Schrift Gabarito: SIL Open Font License, siehe `fonts/OFL.txt`
