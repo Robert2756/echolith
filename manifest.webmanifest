@@ -1,0 +1,24 @@
+{
+ "name": "Echolith",
+ "short_name": "Echolith",
+ "description": "A granular synthesizer in your browser. Put any sound on the circle, play a single grain or floating clouds, and layer up to four sounds. Free, no sign-up, English and German.",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#22352a",
+ "theme_color": "#22352a",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

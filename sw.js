@@ -1,0 +1,5 @@
+// Zuerst das Netz (immer die neueste Version), ohne Netz die zuletzt geladene
+const C = 'echolith-1', F = ["./", "index.html", "core.js", "listen.js", "app.js", "web.js", "i18n.js", "saxophon.mp3", "cello.mp3", "gedicht.mp3", "icon.svg", "manifest.webmanifest", "fonts/gabarito-latin-ext-wght-normal.woff2", "fonts/gabarito-latin-wght-normal.woff2"];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('echolith-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return; e.respondWith(fetch(e.request).then(r => { if (r.status === 200) { const k = r.clone(); e.waitUntil(caches.open(C).then(c => c.put(e.request, k))); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || Promise.reject(Error('offline'))))); });

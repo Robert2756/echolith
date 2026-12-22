@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echolith, granular synthesizer</title>
+<meta name="description" content="A granular synthesizer in your browser. Put any sound on the circle, play a single grain or floating clouds, and layer up to four sounds. Free, no sign-up, English and German.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#22352a">
+<meta property="og:title" content="Echolith"><meta property="og:description" content="A granular synthesizer in your browser. Put any sound on the circle, play a single grain or floating clouds, and layer up to four sounds. Free, no sign-up, English and German."><meta property="og:type" content="website"><meta property="og:image" content="vorschau.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(fonts/gabarito-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(fonts/gabarito-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB}
+/* Ein Fenster, das ganze Bild gehört dem Klang. Farben kommen aus der Klangwelt (app.js setzt --bg, --ink, --hot). */
+:root{color-scheme:dark;--bg:#22352a;--ink:#f8ffe5;--hot:#ff9db0}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Gabarito,"Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button,select{font:inherit;color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,var(--ink));border:0;border-radius:22px;min-height:44px;padding:0 18px;cursor:pointer}
+select{padding-right:10px;width:180px}option{background:#fff;color:#111}button:hover,select:hover{background:color-mix(in srgb,var(--bg) 70%,var(--ink))}button:disabled{opacity:.45;cursor:default}
+.main{background:var(--ink);color:var(--bg);font-weight:700}.main:hover{background:color-mix(in srgb,var(--ink) 85%,var(--bg))}.on{background:var(--hot);color:var(--bg)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
+#win{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}#win:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 35%,var(--bg));outline-offset:-3px}
+.bar{position:fixed;left:0;right:0;display:flex;gap:8px;align-items:center;padding:14px 16px;pointer-events:none;flex-wrap:wrap}.bar>*{pointer-events:auto}
+#top{top:0}h1{font-size:22px;font-weight:700;margin:0 auto 0 0;line-height:1.1;pointer-events:none}h1 small{display:block;font-size:15px;font-weight:400}
+#key{font-size:20px;font-weight:700;line-height:44px;padding-left:10px}#key:empty{display:none}
+#bot{position:fixed;left:0;right:0;bottom:0;padding:0 16px 14px;pointer-events:none;display:grid;gap:10px}#bot button,#bot label,#bot .seg{pointer-events:auto}
+.row{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}#play{justify-content:center}#etc{gap:8px}.gap{flex:1}
+.seg{display:flex;border-radius:22px;background:color-mix(in srgb,var(--bg) 82%,var(--ink))}.seg button{background:none;padding:0 15px}.seg .sel{background:var(--ink);color:var(--bg);font-weight:700}
+.sl{display:grid;font-size:15px;line-height:1.2;width:128px}.sl b{float:right;font-weight:500}.sl i{font-style:normal}.sl input{width:100%;height:26px;margin:0;accent-color:var(--ink)}
+#hint{text-align:center;margin:0;font-size:17px;min-height:24px;pointer-events:none;transition:opacity .5s;text-shadow:0 0 10px var(--bg),0 0 4px var(--bg)}
+#bin{margin:0 auto;padding:0 22px;line-height:40px;border-radius:20px;border:2px dashed var(--hot);font-size:16px}#bin.on{background:var(--hot);color:var(--bg)}
+.dlg{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent)}.dlg>div{width:min(860px,100%);max-height:100%;overflow:auto;background:var(--bg);border:2px solid var(--ink);border-radius:20px;padding:20px;display:grid;gap:12px}.dlg h2{margin:0;font-size:26px;line-height:1.1}.dlg p{margin:0;overflow-wrap:anywhere}#about a{color:inherit}#about>div{width:min(620px,100%)}#vid>div,#vres>div{width:min(560px,100%)}#vplay{width:100%;max-height:46vh;background:#000;border-radius:12px}#vmsg:empty{display:none}.fmt{flex-wrap:wrap}.fmt button:disabled{opacity:.4}#proj>div{width:min(480px,100%)}#proj hr{width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--bg) 60%,var(--ink));margin:4px 0}.fld{display:grid;gap:4px}#pname{font:inherit;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 12px;-webkit-user-select:text;user-select:text}#pmsg:empty{display:none}#cutinfo{font-weight:700;font-variant-numeric:tabular-nums}.fine{font-size:15px}#cut canvas{display:block;width:100%;touch-action:none;border-radius:10px;background:color-mix(in srgb,var(--bg) 90%,var(--ink))}#all{height:64px;cursor:grab}#det{height:170px;cursor:ew-resize}
+#lay{position:fixed;left:16px;top:84px;width:186px;display:grid;gap:8px}.chip{background:color-mix(in srgb,var(--bg) 88%,var(--ink));border-radius:16px;padding:4px 6px 6px;display:flex;flex-wrap:wrap}.chip.sel{outline:2px solid var(--ink)}.chip button{background:none;padding:0 8px}.chip .pick{display:flex;align-items:center;gap:8px;flex:1 0 100%;text-align:left;padding:0;min-height:52px}.chip canvas{width:48px;height:48px;flex:none}.chip span{line-height:1.15}.chip b,.chip i{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:114px}.chip i{font-style:normal;font-size:14px}.chip .m,.chip .d{min-height:32px;font-size:14px}.chip .d{margin-left:auto;font-size:20px}.chip.mute .pick{opacity:.6}.chip.mute .m{background:var(--hot);color:var(--bg);border-radius:14px}
+@media(max-width:899px){#lay{left:8px;right:8px;top:64px;width:auto;display:flex;overflow-x:auto;padding:2px}.chip{flex:none;flex-wrap:nowrap;align-items:center;padding:2px 4px}.chip .pick{flex:none;min-height:44px}.chip canvas{width:40px;height:40px}.chip b,.chip i{max-width:76px}.chip .m,.chip .d{min-height:44px;padding:0 6px}#lay .add{flex:none}}
+@media(max-width:760px){#lay{top:106px}#etc{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;pointer-events:auto}#etc button{flex:none}#play{gap:6px 10px}#top{padding:10px 12px}#key{font-size:17px;padding:0}h1{flex:1 0 40%}button{padding:0 13px}.seg button{padding:0 10px}#etc{justify-content:center}.gap{display:none}#hint{font-size:15px}.sl{width:112px;font-size:14px}#bot{gap:8px;padding:0 8px 10px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="win" tabindex="0" aria-label="Spielfenster. Pfeiltasten links und rechts fahren durch das Sample, Leertaste startet und stoppt."></canvas>
+<div class="bar" id="top"><h1>Echolith<small id="wn"></small></h1>
+<select id="snd" aria-label="Klang"><option value="saxophon">Saxophon</option><option value="cello">Cello</option><option value="gedicht">Gedicht</option><option value="+">Eigene Datei …</option><option disabled>Beispiele: tonejs-instruments, CC BY 3.0, bearbeitet</option></select>
+<button id="mic">Aufnehmen</button><button id="part" hidden>Bereich</button>
+<output id="key" aria-label="Tonart des Samples"></output><input type="file" id="file" accept="audio/*,video/*" hidden></div>
+<div id="lay" role="group" aria-label="Ebenen"></div>
+<div id="bot"><p id="hint" role="status">Lausche hinein …</p><p id="bin" hidden>Zum Entfernen hier loslassen</p>
+<div class="row" id="play"><div class="seg" role="group" aria-label="Spielweise"><button data-m="one">Ein Korn</button><button data-m="cloud">Wolke</button></div>
+<div class="seg one" role="group" aria-label="Bewegung"><button data-w="0">Steht</button><button data-w="2">Rückwärts</button><button data-w="1">Vorwärts</button><button data-w="3">Springt</button></div>
+<label class="sl"><span>Kornlänge <b id="sizev"></b></span><input type="range" id="size" min="0" max="1" step=".005" value=".45"></label>
+<label class="sl"><span>Pause <b id="gapv"></b></span><input type="range" id="gap" min="0" max="1" step=".01" value="0"></label>
+<label class="sl cloud"><span>Spread <b id="spreadv"></b></span><input type="range" id="spread" min="0" max="1" step=".01" value=".3"></label>
+<div class="seg cloud" role="group" aria-label="Bewegung der Wolken"><button data-h="0">Frei schweben</button><button data-h="1">Am Platz</button></div>
+<label class="sl one" id="spl"><span><i id="spn">Tempo</i> <b id="speedv"></b></span><input type="range" id="speed" min="0" max="1" step=".01" value=".6"></label>
+<label class="sl"><span><i id="tonn">Ton</i> <b id="tonv"></b></span><input type="range" id="ton" min="-12" max="12" step="1" value="0"></label>
+<label class="sl"><span><i id="voln">Pegel</i> <b id="volv"></b></span><input type="range" id="vol" min="0" max="1" step=".01" value=".5"></label></div>
+<div class="row" id="etc"><button id="back" aria-label="Vorige Klangwelt" disabled>Zurück</button><button id="world" class="main">Neue Welt</button><span class="gap"></span><button id="calm" hidden>Stille</button><button id="old" hidden>Ring zurück</button><button id="grow">Nachwachsen</button><button id="film">Video</button><button id="lang" data-raw>English</button><button id="info">Info</button><button id="project">Projekt</button><button id="keep">Letzte Minute sichern</button></div></div>
+<div id="cut" class="dlg" role="dialog" aria-modal="true" aria-labelledby="cuth" hidden><div>
+<h2 id="cuth">Welcher Teil soll auf den Kreis?</h2><p id="cutname"></p>
+<canvas id="all" tabindex="0" aria-label="Ganze Datei. Pfeiltasten verschieben den Bereich."></canvas><canvas id="det" tabindex="0" aria-label="Ausschnitt. Pfeiltasten verschieben, mit Umschalttaste ändern sie die Länge."></canvas>
+<p id="cutinfo" role="status"></p><p class="fine">Oben den Bereich verschieben, unten Anfang und Ende an den Griffen ziehen. Bis 40 Sekunden, Stille wird übersprungen.</p>
+<div class="row"><button id="cutplay">Anhören</button><span class="gap" style="display:block"></span><button id="cutno">Abbrechen</button><button id="cutok" class="main">Auf den Kreis legen</button></div></div></div>
+<div id="proj" class="dlg" role="dialog" aria-modal="true" aria-labelledby="projh" hidden><div>
+<h2 id="projh">Projekt</h2><p>Sichert alle Ebenen, Wolken, Einstellungen und deine eigenen Audiodateien in einem ZIP. So machst du an jedem Computer hier weiter.</p>
+<label class="fld">Name<input id="pname" type="text" maxlength="60" autocomplete="off"></label><p id="pinfo"></p><button id="psave" class="main">Projekt sichern</button><p id="pmsg" role="status"></p>
+<hr><p>Öffnen ersetzt alles, was gerade auf dem Kreis liegt.</p><div class="row"><button id="popen">Projekt öffnen …</button><span class="gap" style="display:block"></span><button id="pclose">Schließen</button></div><input type="file" id="pfile" accept=".zip,.json,.wav,application/zip" multiple hidden></div></div>
+<div id="vid" class="dlg" role="dialog" aria-modal="true" aria-labelledby="vidh" hidden><div>
+<h2 id="vidh">Video aufnehmen</h2><p>„Ganzes Tool“ zeigt alles mit Reglern und Mauszeiger, „Kreis“ nur die Animation. Beides mit Ton, bis zu 10 Minuten.</p>
+<div class="seg fmt" role="group" aria-label="Format"><button data-f="tool">Ganzes Tool</button><button data-f="hoch">Kreis 9:16</button><button data-f="quad">Kreis 1:1</button><button data-f="quer">Kreis 16:9</button><button data-f="ton">Nur Ton</button></div>
+<div class="row"><button id="vno">Abbrechen</button><span class="gap" style="display:block"></span><button id="vgo" class="main">Aufnahme starten</button></div></div></div>
+<div id="vres" class="dlg" role="dialog" aria-modal="true" aria-labelledby="vresh" hidden><div>
+<h2 id="vresh">Deine Aufnahme</h2><video id="vplay" controls playsinline></video><p id="vinfo"></p><p id="vnote" class="fine">Dieser Browser kann kein übliches H.264-Video mit AAC-Ton aufnehmen. Manche Apps lehnen die Datei ab. Aktuelles Chrome oder Safari am Computer kann es meistens.</p>
+<div class="row"><button id="vsave" class="main">Video speichern</button><button id="wsave">Ton als WAV speichern</button><span class="gap" style="display:block"></span><button id="vclose">Schließen</button></div><p id="vmsg" role="status"></p><p class="fine">Schließen verwirft die Aufnahme, falls du sie nicht gespeichert hast.</p></div></div>
+<div id="about" class="dlg" role="dialog" aria-modal="true" aria-labelledby="abouth" hidden><div>
+<h2 id="abouth">Echolith</h2><p>Ein Instrument aus Klangkörnern. Dein Sample liegt als Ring auf dem Kreis, und du spielst es mit Maus oder Fingern.</p>
+<p><b>Ein Korn:</b> Klick auf den Ring. Dort wiederholt sich ein kurzes Stück. Es kann stehen, vorwärts oder rückwärts laufen oder springen.</p>
+<p><b>Wolke:</b> Viele Körner zugleich. Antippen schaltet eine Wolke stumm, die Tasten 1 bis 9 auch. Mit der Umschalttaste klingt nur diese.</p>
+<p><b>Deine Klänge bleiben bei dir.</b> Audio und Aufnahmen werden nur in deinem Browser verarbeitet und nicht hochgeladen. Es gibt keine Cookies und kein Tracking. Deine letzten Reglerstände merkt sich der Browser auf diesem Gerät. Wie bei jeder Website sieht der Anbieter des Webservers beim Aufruf technische Daten wie die IP-Adresse.</p>
+<p><b>Es gibt kein automatisches Speichern.</b> Sichere mit „Projekt“, bevor du das Fenster schließt.</p>
+<p class="fine">Beispielklänge Saxophon und Cello: bearbeitet aus <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">tonejs-instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Gedicht: Rilke, „Herbsttag“, Computerstimme. Schrift: Gabarito, SIL Open Font License.</p>
+<div class="row"><span class="gap" style="display:block"></span><button id="aboutx" class="main">Schließen</button></div></div></div>
+<script src="i18n.js"></script><script src="core.js"></script><script src="listen.js"></script><script src="app.js"></script><script src="web.js"></script></body></html>
