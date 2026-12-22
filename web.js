@@ -1,5 +1,5 @@
 // Spendenlink: einfacher Link ohne Skripte von außen
-{ const u = '', a = document.getElementById('support'); if (u) { a.href = u; a.hidden = false; } }
+{ const u = 'https://ko-fi.com/echolith', a = document.getElementById('support'); if (u) { a.href = u; a.hidden = false; } }
 // Nur für die Website: Info-Fenster, Warnung vor dem Schließen, Offline-Betrieb
 {
 const box = document.getElementById('about'), win = document.getElementById('win'), shut = () => { box.hidden = true; win.focus({ preventScroll: true }); };
